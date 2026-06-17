@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Interativa de Índices de Liquidez</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background-color: #f0f4f8; 
+            color: #333; 
+            margin: 0; 
+            padding: 30px 15px; 
+            display: flex; 
+            justify-content: center; 
+        }
+        .container { 
+            max-width: 1000px; 
+            width: 100%; 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 25px; 
+        }
+        @media(max-width: 768px) { 
+            .container { grid-template-columns: 1fr; } 
+        }
+        .panel { 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.05); 
+        }
+        h1 { font-size: 1.5em; color: #1a365d; margin-top: 0; margin-bottom: 20px; }
+        h2 { font-size: 1.2em; color: #2d3748; margin-top: 0; margin-bottom: 20px; border-bottom: 2px solid #edf2f7; padding-bottom: 10px; }
+        
+        .input-group { margin-bottom: 20px; }
+        .input-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        label { font-weight: 600; font-size: 0.9em; color: #4a5568; }
+        input[type="number"] { 
+            width: 100px; 
+            padding: 6px 10px; 
+            border: 1px solid #cbd5e0; 
+            border-radius: 6px; 
+            font-size: 0.95em;
+            text-align: right;
+            font-family: monospace;
+        }
+        input[type="range"] { 
+            width: 100%; 
+            accent-color: #3182ce;
+        }
+        
+        .card { 
+            border: 1px solid #e2e8f0; 
+            border-radius: 10px; 
+            padding: 20px; 
+            margin-bottom: 20px; 
+            background: #f7fafc; 
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        .card:hover { border-color: #cbd5e0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .card h3 { margin: 0 0 15px 0; font-size: 1.1em; color: #2c5282; }
+        
+        .formula-container {
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85em;
+            color: #2d3748;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .formula-line { display: block; }
+        .formula-divider { border-bottom: 1px solid #a0aec0; margin: 4px 0; }
+        
+        .result-row { display: flex; justify-content: space-between; align-items: center; }
+        .result-value { font-size: 1.8em; font-weight: 700; color: #1a202c; }
+        
+        .status { 
+            font-size: 0.8em; 
+            font-weight: 700; 
+            padding: 6px 12px; 
+            border-radius: 20px; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status.good { background-color: #c6f6d5; color: #22543d; }
+        .status.warning { background-color: #fed7d7; color: #742a2a; }
+        .status.neutral { background-color: #e2e8f0; color: #2d3748; }
+
+        .hint { font-size: 0.8em; color: #718096; margin-top: 5px; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Painel de Entradas -->
+    <div class="panel">
+        <h1>Balanço Patrimonial (Simulado)</h1>
+        <p style="font-size: 0.9em; color: #718096; margin-bottom: 25px;">Ajuste os valores abaixo para ver o impacto nos índices em tempo real.</p>
+        
+        <div class="input-group">
+            <div class="input-header">
+                <label for="ac">Ativo Circulante (R$)</label>
+                <input type="number" id="ac-num" value="1500" min="0" step="100">
+            </div>
+            <input type="range" id="ac" value="1500" min="100" max="5000" step="100">
+        </div>
+
+        <div class="input-group">
+            <div class="input-header">
+                <label for="est">Estoque (R$)</label>
+                <input type="number" id="est-num" value="500" min="0" step="100">
+            </div>
+            <input type="range" id="est" value="500" min="0" max="3000" step="100">
+            <span class="hint">Parte do Ativo Circulante que é menos líquida.</span>
+        </div>
+
+        <div class="input-group">
+            <div class="input-header">
+                <label for="disp">Disponível / Caixa (R$)</label>
+                <input type="number" id="disp-num" value="200" min="0" step="50">
+            </div>
+            <input type="range" id="disp" value="200" min="0" max="2000" step="50">
+            <span class="hint">Dinheiro em caixa e bancos (liquidez imediata).</span>
+        </div>
+
+        <div class="input-group">
+            <div class="input-header">
+                <label for="arlp">Ativo Realizável a L.P. (R$)</label>
+                <input type="number" id="arlp-num" value="800" min="0" step="100">
+            </div>
+            <input type="range" id="arlp" value="800" min="0" max="4000" step="100">
+        </div>
+
+        <div class="input-group">
+            <div class="input-header">
+                <label for="pc">Passivo Circulante (R$)</label>
+                <input type="number" id="pc-num" value="1000" min="100" step="100">
+            </div>
+            <input type="range" id="pc" value="1000" min="100" max="5000" step="100">
+            <span class="hint">Dívidas de curto prazo.</span>
+        </div>
+
+        <div class="input-group">
+            <div class="input-header">
+                <label for="pnc">Passivo Não Circulante (R$)</label>
+                <input type="number" id="pnc-num" value="600" min="0" step="100">
+            </div>
+            <input type="range" id="pnc" value="600" min="0" max="4000" step="100">
+            <span class="hint">Dívidas de longo prazo.</span>
+        </div>
+    </div>
+
+    <!-- Painel de Resultados -->
+    <div class="panel">
+        <h2>Índices de Liquidez</h2>
+
+        <!-- Liquidez Corrente -->
+        <div class="card">
+            <h3>1. Liquidez Corrente</h3>
+            <div class="formula-container">
+                <span class="formula-line" id="lc-num-txt">1500</span>
+                <div class="formula-divider"></div>
+                <span class="formula-line" id="lc-den-txt">1000</span>
+            </div>
+            <div class="result-row">
+                <div class="result-value" id="lc-res">1.50</div>
+                <div class="status" id="lc-status">Calculando...</div>
+            </div>
+        </div>
+
+        <!-- Liquidez Seca -->
+        <div class="card">
+            <h3>2. Liquidez Seca</h3>
+            <div class="formula-container">
+                <span class="formula-line" id="ls-num-txt">(1500 - 500)</span>
+                <div class="formula-divider"></div>
+                <span class="formula-line" id="ls-den-txt">1000</span>
+            </div>
+            <div class="result-row">
+                <div class="result-value" id="ls-res">1.00</div>
+                <div class="status" id="ls-status">Calculando...</div>
+            </div>
+        </div>
+
+        <!-- Liquidez Imediata -->
+        <div class="card">
+            <h3>3. Liquidez Imediata</h3>
+            <div class="formula-container">
+                <span class="formula-line" id="li-num-txt">200</span>
+                <div class="formula-divider"></div>
+                <span class="formula-line" id="li-den-txt">1000</span>
+            </div>
+            <div class="result-row">
+                <div class="result-value" id="li-res">0.20</div>
+                <div class="status" id="li-status">Calculando...</div>
+            </div>
+        </div>
+
+        <!-- Liquidez Geral -->
+        <div class="card">
+            <h3>4. Liquidez Geral</h3>
+            <div class="formula-container">
+                <span class="formula-line" id="lg-num-txt">(1500 + 800)</span>
+                <div class="formula-divider"></div>
+                <span class="formula-line" id="lg-den-txt">(1000 + 600)</span>
+            </div>
+            <div class="result-row">
+                <div class="result-value" id="lg-res">1.44</div>
+                <div class="status" id="lg-status">Calculando...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Elements
+    const inputs = ['ac', 'est', 'disp', 'arlp', 'pc', 'pnc'];
+    const data = {};
+
+    // Sync slider and number inputs
+    inputs.forEach(id => {
+        const slider = document.getElementById(id);
+        const num = document.getElementById(id + '-num');
+        
+        const update = (val) => {
+            slider.value = val;
+            num.value = val;
+            calculate();
+        };
+
+        slider.addEventListener('input', (e) => update(e.target.value));
+        num.addEventListener('input', (e) => update(e.target.value));
+    });
+
+    function setStatus(elementId, value, isImediata = false) {
+        const el = document.getElementById(elementId);
+        el.className = 'status'; // reset
+        
+        if (isImediata) {
+            el.textContent = 'Neutro';
+            el.classList.add('neutral');
+        } else {
+            if (value >= 1) {
+                el.textContent = 'Favorável';
+                el.classList.add('good');
+            } else {
+                el.textContent = 'Alerta';
+                el.classList.add('warning');
+            }
+        }
+    }
+
+    function calculate() {
+        // Get values
+        inputs.forEach(id => {
+            data[id] = parseFloat(document.getElementById(id).value) || 0;
+        });
+
+        // Prevent division by zero
+        const pcSafeguard = data.pc === 0 ? 1 : data.pc;
+        const passivoTotalSafeguard = (data.pc + data.pnc) === 0 ? 1 : (data.pc + data.pnc);
+
+        // 1. Liquidez Corrente (AC / PC)
+        const lc = data.ac / pcSafeguard;
+        document.getElementById('lc-num-txt').textContent = data.ac;
+        document.getElementById('lc-den-txt').textContent = data.pc;
+        document.getElementById('lc-res').textContent = lc.toFixed(2);
+        setStatus('lc-status', lc);
+
+        // 2. Liquidez Seca ((AC - EST) / PC)
+        const ls = (data.ac - data.est) / pcSafeguard;
+        document.getElementById('ls-num-txt').textContent = `(${data.ac} - ${data.est})`;
+        document.getElementById('ls-den-txt').textContent = data.pc;
+        document.getElementById('ls-res').textContent = ls.toFixed(2);
+        setStatus('ls-status', ls);
+
+        // 3. Liquidez Imediata (DISP / PC)
+        const li = data.disp / pcSafeguard;
+        document.getElementById('li-num-txt').textContent = data.disp;
+        document.getElementById('li-den-txt').textContent = data.pc;
+        document.getElementById('li-res').textContent = li.toFixed(2);
+        setStatus('li-status', li, true); // Imediata doesn't use the >= 1 rule strictly
+
+        // 4. Liquidez Geral ((AC + ARLP) / (PC + PNC))
+        const lg = (data.ac + data.arlp) / passivoTotalSafeguard;
+        document.getElementById('lg-num-txt').textContent = `(${data.ac} + ${data.arlp})`;
+        document.getElementById('lg-den-txt').textContent = `(${data.pc} + ${data.pnc})`;
+        document.getElementById('lg-res').textContent = lg.toFixed(2);
+        setStatus('lg-status', lg);
+    }
+
+    // Initial calculation
+    calculate();
+</script>
+
+</body>
+</html>
